@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Ingreso de Clientes</title>
+    <link rel="stylesheet" href="Estilos.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Registro de Cliente</h1>
+        
+        <form id="clientForm">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="nombre">Nombre <span>*</span></label>
+                    <input type="text" id="nombre" name="nombre" placeholder="Ingrese el nombre">
+                    <div class="error-message" id="errorNombre">El nombre es requerido</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="apellido">Apellido <span>*</span></label>
+                    <input type="text" id="apellido" name="apellido" placeholder="Ingrese el apellido">
+                    <div class="error-message" id="errorApellido">El apellido es requerido</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="cedula">Cédula <span>*</span></label>
+                <input type="text" id="cedula" name="cedula" placeholder="Ingrese la cédula (10 dígitos)">
+                <div class="error-message" id="errorCedula">Ingrese una cédula válida de 10 dígitos</div>
+            </div>
+
+            <div class="form-group">
+                <label for="direccion">Dirección <span>*</span></label>
+                <input type="text" id="direccion" name="direccion" placeholder="Ingrese la dirección">
+                <div class="error-message" id="errorDireccion">La dirección es requerida</div>
+            </div>
+
+            <div class="form-group">
+                <label for="telefono">Teléfono <span>*</span></label>
+                <input type="tel" id="telefono" name="telefono" placeholder="Ingrese el teléfono (10 dígitos)">
+                <div class="error-message" id="errorTelefono">Ingrese un teléfono válido de 10 dígitos</div>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Correo Electrónico <span>*</span></label>
+                <input type="email" id="email" name="email" placeholder="ejemplo@correo.com">
+                <div class="error-message" id="errorEmail">Ingrese un correo electrónico válido</div>
+            </div>
+
+            <button type="submit" class="btn-submit">Enviar Datos</button>
+        </form>
+    </div>
+
+    <div class="alert" id="alertSuccess">
+        <span class="alert-icon">✓</span>
+        <strong>¡Datos enviados correctamente!</strong>
+    </div>
+
+    <script>
+        const form = document.getElementById('clientForm');
+        const fields = {
+            nombre: document.getElementById('nombre'),
+            apellido: document.getElementById('apellido'),
+            cedula: document.getElementById('cedula'),
+            direccion: document.getElementById('direccion'),
+            telefono: document.getElementById('telefono'),
+            email: document.getElementById('email')
+        };
+
+        // Validación en tiempo real
+        fields.nombre.addEventListener('blur', () => validateField('nombre'));
+        fields.apellido.addEventListener('blur', () => validateField('apellido'));
+        fields.cedula.addEventListener('blur', () => validateField('cedula'));
+        fields.direccion.addEventListener('blur', () => validateField('direccion'));
+        fields.telefono.addEventListener('blur', () => validateField('telefono'));
+        fields.email.addEventListener('blur', () => validateField('email'));
+
+        function validateField(fieldName) {
+            const field = fields[fieldName];
+            const errorElement = document.getElementById('error' + fieldName.charAt(0).toUpperCase() + fieldName.slice(1));
+            let isValid = true;
+
+            // Limpiar estados previos
+            field.classList.remove('error', 'success');
+            errorElement.classList.remove('show');
+
+            switch(fieldName) {
+                case 'nombre':
+                case 'apellido':
+                case 'direccion':
+                    if (field.value.trim() === '') {
+                        isValid = false;
+                        errorElement.textContent = 'Este campo es requerido';
+                    } else if (field.value.trim().length < 2) {
+                        isValid = false;
+                        errorElement.textContent = 'Debe tener al menos 2 caracteres';
+                    }
+                    break;
+
+                case 'cedula':
+                    const cedulaRegex = /^\d{10}$/;
+                    if (!cedulaRegex.test(field.value.trim())) {
+                        isValid = false;
+                        errorElement.textContent = 'Ingrese una cédula válida de 10 dígitos';
+                    }
+                    break;
+
+                case 'telefono':
+                    const telefonoRegex = /^\d{10}$/;
+                    if (!telefonoRegex.test(field.value.trim())) {
+                        isValid = false;
+                        errorElement.textContent = 'Ingrese un teléfono válido de 10 dígitos';
+                    }
+                    break;
+
+                case 'email':
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(field.value.trim())) {
+                        isValid = false;
+                        errorElement.textContent = 'Ingrese un correo electrónico válido';
+                    }
+                    break;
+            }
+
+            if (!isValid) {
+                field.classList.add('error');
+                errorElement.classList.add('show');
+            } else {
+                field.classList.add('success');
+            }
+
+            return isValid;
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // Validar todos los campos
+            let formIsValid = true;
+            for (let fieldName in fields) {
+                if (!validateField(fieldName)) {
+                    formIsValid = false;
+                }
+            }
+
+            if (formIsValid) {
+                // Mostrar alerta de éxito
+                const alert = document.getElementById('alertSuccess');
+                alert.classList.add('show');
+
+                // Limpiar formulario
+                form.reset();
+                
+                // Limpiar clases de validación
+                for (let fieldName in fields) {
+                    fields[fieldName].classList.remove('success', 'error');
+                }
+
+                // Ocultar alerta después de 3 segundos
+                setTimeout(() => {
+                    alert.classList.remove('show');
+                }, 3000);
+            }
+        });
+
+        // Permitir solo números en cédula y teléfono
+        fields.cedula.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+
+        fields.telefono.addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^0-9]/g, '');
+        });
+    </script>
+</body>
+</html>
